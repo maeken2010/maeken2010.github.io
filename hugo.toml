@@ -1,5 +1,5 @@
 baseURL = 'https://maeken2010.github.io/'
-languageCode = 'ja'
+locale = 'ja'
 title = "Maeken's blog"
 theme = "PaperMod"
 googleAnalytics = "G-XM1ZYSQ1EX"

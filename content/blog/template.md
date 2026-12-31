@@ -8,7 +8,7 @@ draft = true
 
 {{< youtube XTXHHHTNhTs >}}
 
-{{< tweet user="shinji_kono" id="1730840917517779180" >}}
+{{< x user="shinji_kono" id="1730840917517779180" >}}
 
 
 ![](/images/250315/1.jpeg)
