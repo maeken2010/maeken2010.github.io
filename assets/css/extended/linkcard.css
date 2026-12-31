@@ -1,0 +1,87 @@
+/* note 風リンクカード: 左にタイトル・説明・URL、右に正方形サムネ */
+.post-content a.linkcard {
+  display: flex;
+  margin: 1.2em 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--entry);
+  color: var(--primary);
+  text-decoration: none;
+  box-shadow: none;
+  overflow: hidden;
+  transition: background 0.15s;
+}
+
+.post-content a.linkcard:hover {
+  background: var(--code-bg);
+}
+
+.linkcard-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+.linkcard-title,
+.linkcard-desc,
+.linkcard-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linkcard-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.linkcard-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+
+.linkcard-url {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+
+.linkcard-thumb {
+  flex-shrink: 0;
+  width: 120px;
+  min-height: 120px;
+  border-left: 1px solid var(--border);
+}
+
+.post-content .linkcard-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+
+@media (max-width: 480px) {
+  .linkcard-thumb {
+    width: 96px;
+    min-height: 96px;
+  }
+
+  .linkcard-body {
+    padding: 12px;
+  }
+
+  .linkcard-title {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,67 @@
+{{- /*
+  OGP サムネ付きリンクカード
+  使い方:
+    {{< linkcard "https://example.com/" >}}
+      → ビルド時にページを取得して og:title / og:description / og:image を読む。
+        取得に失敗したら URL だけのカードにする（ビルドは止めない）。
+    {{< linkcard url="https://example.com/" title="タイトル" desc="説明" image="https://example.com/a.jpg" >}}
+      → title を書いた場合はページを取得せず、書いた内容で表示する（desc・image は任意）。
+        bot をはじくサイト向け。
+*/ -}}
+{{- $url := "" -}}
+{{- if .IsNamedParams }}{{ $url = .Get "url" }}{{ else }}{{ $url = .Get 0 }}{{ end -}}
+{{- $u := urls.Parse $url -}}
+{{- $title := "" -}}
+{{- $desc := "" -}}
+{{- $image := "" -}}
+{{- $manual := false -}}
+{{- if .IsNamedParams -}}
+  {{- $title = .Get "title" | default "" -}}
+  {{- $desc = .Get "desc" | default "" -}}
+  {{- $image = .Get "image" | default "" -}}
+  {{- if $title }}{{ $manual = true }}{{ end -}}
+{{- end -}}
+{{- $opts := dict "headers" (dict "User-Agent" "Mozilla/5.0 (compatible; HugoLinkCard)" "Accept-Language" "ja,en;q=0.8") -}}
+{{- if not $manual -}}
+{{- with try (resources.GetRemote $url $opts) -}}
+  {{- with .Err -}}
+    {{- warnf "linkcard: %s を取得できませんでした: %s" $url . -}}
+  {{- else with .Value -}}
+    {{- $html := .Content -}}
+    {{- $find := slice "og:title" "og:description" "og:image" -}}
+    {{- range $find -}}
+      {{- $key := . -}}
+      {{- $v := "" -}}
+      {{- with findRESubmatch (printf `(?is)<meta[^>]+(?:property|name)=["']%s["'][^>]*content=["']([^"']*)["']` $key) $html 1 -}}
+        {{- $v = index (index . 0) 1 -}}
+      {{- else -}}
+        {{- with findRESubmatch (printf `(?is)<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']%s["']` $key) $html 1 -}}
+          {{- $v = index (index . 0) 1 -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if eq $key "og:title" }}{{ $title = $v }}{{ end -}}
+      {{- if eq $key "og:description" }}{{ $desc = $v }}{{ end -}}
+      {{- if eq $key "og:image" }}{{ $image = $v }}{{ end -}}
+    {{- end -}}
+    {{- if not $title -}}
+      {{- with findRESubmatch `(?is)<title[^>]*>(.*?)</title>` $html 1 -}}
+        {{- $title = index (index . 0) 1 | strings.TrimSpace -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- end -}}
+{{- if and $image (strings.HasPrefix $image "//") }}{{ $image = printf "%s:%s" $u.Scheme $image }}{{ end -}}
+{{- if and $image (strings.HasPrefix $image "/") }}{{ $image = printf "%s://%s%s" $u.Scheme $u.Host $image }}{{ end -}}
+<a class="linkcard" href="{{ $url }}" target="_blank" rel="noopener">
+  <span class="linkcard-body">
+    <span class="linkcard-title">{{ $title | default $url | htmlUnescape | plainify }}</span>
+    {{- with $desc }}
+    <span class="linkcard-desc">{{ . | htmlUnescape | plainify }}</span>
+    {{- end }}
+    <span class="linkcard-url">{{ $url }}</span>
+  </span>
+  {{- with $image }}
+  <span class="linkcard-thumb"><img src="{{ . | htmlUnescape }}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>
+  {{- end }}
+</a>
